@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频博主管理工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 视频博主管理工具</h1>
+            <nav>
+                <button class="nav-btn active" data-tab="series">系列管理</button>
+                <button class="nav-btn" data-tab="videos">视频管理</button>
+                <button class="nav-btn" data-tab="stats">数据统计</button>
+                <button class="nav-btn" data-tab="calendar">发布日历</button>
+            </nav>
+        </header>
+
+        <main>
+            <section id="series" class="tab-content active">
+                <div class="section-header">
+                    <h2>系列管理</h2>
+                    <button class="btn-primary" onclick="showSeriesModal()">+ 新建系列</button>
+                </div>
+                <div id="seriesList" class="card-grid"></div>
+            </section>
+
+            <section id="videos" class="tab-content">
+                <div class="section-header">
+                    <h2>视频管理</h2>
+                    <div class="header-actions">
+                        <select id="filterSeries" onchange="loadVideos()">
+                            <option value="">全部系列</option>
+                        </select>
+                        <button class="btn-primary" onclick="showVideoModal()">+ 新建视频</button>
+                    </div>
+                </div>
+                <div id="videoList" class="video-list"></div>
+            </section>
+
+            <section id="stats" class="tab-content">
+                <div class="section-header">
+                    <h2>系列统计</h2>
+                </div>
+                <div id="statsList" class="stats-list"></div>
+            </section>
+
+            <section id="calendar" class="tab-content">
+                <div class="section-header">
+                    <h2>发布日历</h2>
+                    <div class="header-actions">
+                        <button class="btn-secondary" onclick="changeMonth(-1)">◀ 上月</button>
+                        <span id="currentMonth"></span>
+                        <button class="btn-secondary" onclick="changeMonth(1)">下月 ▶</button>
+                    </div>
+                </div>
+                <div id="calendarGrid" class="calendar-grid"></div>
+            </section>
+        </main>
+    </div>
+
+    <div id="seriesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="seriesModalTitle">新建系列</h3>
+                <span class="close" onclick="closeSeriesModal()">&times;</span>
+            </div>
+            <form id="seriesForm" onsubmit="saveSeries(event)">
+                <input type="hidden" id="seriesId">
+                <div class="form-group">
+                    <label>系列名称 *</label>
+                    <input type="text" id="seriesName" required>
+                </div>
+                <div class="form-group">
+                    <label>分类 *</label>
+                    <select id="seriesCategory" required>
+                        <option value="科技">科技</option>
+                        <option value="生活">生活</option>
+                        <option value="教程">教程</option>
+                        <option value="娱乐">娱乐</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>发布频率 *</label>
+                    <select id="seriesFrequency" required>
+                        <option value="每日">每日</option>
+                        <option value="每周">每周</option>
+                        <option value="双周">双周</option>
+                        <option value="每月">每月</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>简介</label>
+                    <textarea id="seriesDescription" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="videoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="videoModalTitle">新建视频</h3>
+                <span class="close" onclick="closeVideoModal()">&times;</span>
+            </div>
+            <form id="videoForm" onsubmit="saveVideo(event)">
+                <input type="hidden" id="videoId">
+                <div class="form-group">
+                    <label>视频标题 *</label>
+                    <input type="text" id="videoTitle" required>
+                </div>
+                <div class="form-group">
+                    <label>所属系列 *</label>
+                    <select id="videoSeries" required></select>
+                </div>
+                <div class="form-group">
+                    <label>发布日期 *</label>
+                    <input type="date" id="videoPublishDate" required>
+                </div>
+                <div class="form-group">
+                    <label>视频链接</label>
+                    <input type="url" id="videoLink" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label>状态 *</label>
+                    <select id="videoStatus" required>
+                        <option value="规划中">规划中</option>
+                        <option value="拍摄中">拍摄中</option>
+                        <option value="剪辑中">剪辑中</option>
+                        <option value="已发布">已发布</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>观看量</label>
+                        <input type="number" id="videoViews" value="0" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>点赞数</label>
+                        <input type="number" id="videoLikes" value="0" min="0">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="dataModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>更新数据</h3>
+                <span class="close" onclick="closeDataModal()">&times;</span>
+            </div>
+            <form id="dataForm" onsubmit="saveData(event)">
+                <input type="hidden" id="dataVideoId">
+                <div class="form-group">
+                    <label id="dataVideoTitle"></label>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>观看量 *</label>
+                        <input type="number" id="dataViews" value="0" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>点赞数 *</label>
+                        <input type="number" id="dataLikes" value="0" min="0" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">更新</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
